@@ -1,6 +1,5 @@
 import type { UILayer } from "laymur";
 import { UIAnchor } from "laymur";
-import { Object3D, type WebGLRenderer } from "three";
 import type { UIParticleSystem } from "../UIParticleSystem";
 
 /**
@@ -32,12 +31,6 @@ export abstract class UIEmitter extends UIAnchor {
     layer: UILayer,
     protected readonly system: UIParticleSystem,
   ) {
-    super(layer, 0, 0, new Object3D());
-  }
-
-  protected override render(renderer: WebGLRenderer, deltaTime: number): void {
-    this.applyTransformations();
-    void renderer;
-    void deltaTime;
+    super(layer, 0, 0);
   }
 }

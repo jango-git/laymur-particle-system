@@ -126,7 +126,10 @@ export abstract class UIUniformInTimeEmitter extends UIEmitter {
    * @param deltaTime - Time elapsed since last frame in seconds
    * @protected
    */
-  protected override render(renderer: WebGLRenderer, deltaTime: number): void {
+  protected override ["onBeforeRender"](
+    renderer: WebGLRenderer,
+    deltaTime: number,
+  ): void {
     if (!this.isPlayingInternal) {
       return;
     }
