@@ -10,15 +10,6 @@ import type { UIParticleSystem } from "../UIParticleSystem";
  *
  * @abstract
  * @extends {UIAnchor}
- *
- * @example
- * ```typescript
- * class CustomEmitter extends UIEmitter {
- *   protected spawn(elapsedTime: number): void {
- *     // Custom spawn logic
- *   }
- * }
- * ```
  */
 export abstract class UIEmitter extends UIAnchor {
   /**

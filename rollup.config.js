@@ -73,5 +73,5 @@ export default {
       ],
     }),
   ],
-  external: ["three"],
+  external: ["laymur", "three"],
 };

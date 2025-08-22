@@ -34,7 +34,7 @@ export interface UIRange {
  * };
  * ```
  */
-export interface UIRangeVector {
+export interface UIRange2D {
   /**
    * The minimum vector values (inclusive).
    */
@@ -62,25 +62,9 @@ export interface UIRangeVector {
  * ```
  */
 export interface UIRangeRadial {
-  /**
-   * The minimum magnitude/power value (inclusive).
-   */
-  powerMin: number;
-
-  /**
-   * The maximum magnitude/power value (inclusive).
-   */
-  powerMax: number;
-
-  /**
-   * The minimum angle in degrees (inclusive).
-   */
-  angleMin: number;
-
-  /**
-   * The maximum angle in degrees (inclusive).
-   */
-  angleMax: number;
+  power: UIRange;
+  //radians
+  direction: UIRange;
 }
 
 /**
@@ -98,35 +82,9 @@ export interface UIRangeRadial {
  * ```
  */
 export interface UIRangeColor {
-  /**
-   * The minimum red component value (0-1, inclusive).
-   */
-  rMin: number;
-
-  /**
-   * The maximum red component value (0-1, inclusive).
-   */
-  rMax: number;
-
-  /**
-   * The minimum green component value (0-1, inclusive).
-   */
-  gMin: number;
-
-  /**
-   * The maximum green component value (0-1, inclusive).
-   */
-  gMax: number;
-
-  /**
-   * The minimum blue component value (0-1, inclusive).
-   */
-  bMin: number;
-
-  /**
-   * The maximum blue component value (0-1, inclusive).
-   */
-  bMax: number;
+  r: UIRange;
+  g: UIRange;
+  b: UIRange;
 }
 
 /**
@@ -197,7 +155,7 @@ export function isUIRange(value: unknown): value is UIRange {
  * }
  * ```
  */
-export function isUIRangeVector2(value: unknown): value is UIRangeVector {
+export function isUIRangeVector2(value: unknown): value is UIRange2D {
   return (
     value !== null &&
     typeof value === "object" &&

@@ -1,5 +1,9 @@
-import type { UILayer } from "laymur";
-import { UIAnchor } from "laymur";
+import {
+  UILayerEvent,
+  type UILayer,
+  type UISceneWrapperClientAPI,
+} from "laymur";
+
 import type {
   BufferAttribute,
   Texture,
@@ -18,6 +22,7 @@ import {
   Vector2,
 } from "three";
 import { UIParticleMaterial } from "./UIParticleMaterial";
+import { assertValidPositiveNumber } from "./asserts";
 
 /**
  * Configuration options for spawning a single particle.
@@ -160,7 +165,7 @@ interface UISystemOptions {
  * emitter.play();
  * ```
  */
-export class UIParticleSystem extends UIAnchor {
+export class UIParticleSystem {
   /** Instanced geometry for efficient particle rendering */
   private readonly instancedGeometry: InstancedBufferGeometry;
   /** Material used for particle rendering */
@@ -168,7 +173,11 @@ export class UIParticleSystem extends UIAnchor {
   /** Array of active particles */
   private readonly particles: UIParticle[] = [];
   /** Gravity force applied to particles */
-  private readonly gravity = new Vector2(0, -1024);
+  private readonly gravity = new Vector2(0, -2048);
+
+  private readonly mesh: Mesh;
+
+  private readonly sceneWrapper: UISceneWrapperClientAPI;
 
   /**
    * Creates a new UIParticleSystem instance.
@@ -180,18 +189,17 @@ export class UIParticleSystem extends UIAnchor {
    * @throws {Error} If the texture has invalid dimensions
    */
   constructor(
-    layer: UILayer,
+    public readonly layer: UILayer,
     texture: Texture,
     options: Partial<UISystemOptions> = {},
   ) {
-    const width = texture.image.width;
-    const height = texture.image.height;
+    const w = texture.image.width;
+    const h = texture.image.height;
 
-    if (!width || !height) {
-      throw new Error("Invalid texture dimensions");
-    }
+    assertValidPositiveNumber(w, "UIParticleSystem texture width");
+    assertValidPositiveNumber(h, "UIParticleSystem texture height");
 
-    const plane = new PlaneGeometry(width, height);
+    const plane = new PlaneGeometry(w, h);
     const instancedGeometry = new InstancedBufferGeometry();
     instancedGeometry.index = plane.index;
 
@@ -232,11 +240,15 @@ export class UIParticleSystem extends UIAnchor {
       ),
     );
 
+    this.sceneWrapper = this.layer["getSceneWrapperClientAPI"]();
+    this.layer.on(UILayerEvent.WILL_RENDER, this.onWillRender);
+
     const material = new UIParticleMaterial(texture);
     const mesh = new Mesh(instancedGeometry, material);
     mesh.frustumCulled = false;
+    this.mesh = mesh;
+    this.sceneWrapper.insertCustomObject(mesh);
 
-    super(layer, 0, 0, mesh);
     this.instancedGeometry = instancedGeometry;
     this.material = material;
 
@@ -252,10 +264,11 @@ export class UIParticleSystem extends UIAnchor {
    *
    * @override
    */
-  public override destroy(): void {
+  public destroy(): void {
+    this.layer.off(UILayerEvent.WILL_RENDER, this.onWillRender);
+    this.sceneWrapper.removeCustomObject(this.mesh);
     this.instancedGeometry.dispose();
     this.material.dispose();
-    super.destroy();
   }
 
   /**
@@ -320,8 +333,10 @@ export class UIParticleSystem extends UIAnchor {
    * @protected
    * @override
    */
-  protected override render(renderer: WebGLRenderer, deltaTime: number): void {
-    this.applyTransformations();
+  protected readonly onWillRender = (
+    renderer: WebGLRenderer,
+    deltaTime: number,
+  ): void => {
     const removedParticles: UIParticle[] = [];
 
     for (const particle of this.particles) {
@@ -332,7 +347,7 @@ export class UIParticleSystem extends UIAnchor {
 
     this.removeParticles(removedParticles);
     this.updateInstanceAttributes();
-  }
+  };
 
   /**
    * Updates a single particle's physics and animated properties.
@@ -414,7 +429,7 @@ export class UIParticleSystem extends UIAnchor {
         i,
         particle.position.x,
         particle.position.y,
-        this.zIndex,
+        0,
         particle.rotation,
       );
       scaleAttribute.setXY(i, particle.scaleX, particle.scaleY);

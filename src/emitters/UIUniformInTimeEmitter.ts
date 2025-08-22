@@ -1,4 +1,4 @@
-import type { UILayer } from "laymur";
+import { UILayerEvent, type UILayer } from "laymur";
 import type { WebGLRenderer } from "three";
 import type { UIParticleSystem } from "../UIParticleSystem";
 import { UIEmitter } from "./UIEmitter";
@@ -38,22 +38,6 @@ export interface UIUniformInTimeEmitterOptions {
  *
  * @abstract
  * @extends {UIEmitter}
- *
- * @example
- * ```typescript
- * class MyEmitter extends UIUniformInTimeEmitter {
- *   protected spawn(elapsedTime: number): void {
- *     // Spawn a particle with specific properties
- *   }
- * }
- *
- * const emitter = new MyEmitter(layer, system, {
- *   infinite: true,
- *   spawnAmount: 50,
- *   playbackDuration: 2,
- *   playsByDefault: true
- * });
- * ```
  */
 export abstract class UIUniformInTimeEmitter extends UIEmitter {
   /** Whether the emitter loops infinitely */
@@ -62,8 +46,6 @@ export abstract class UIUniformInTimeEmitter extends UIEmitter {
   protected readonly spawnAmountInternal: number;
   /** Duration of one complete spawn cycle in seconds */
   protected readonly playbackDurationInternal: number;
-  /** Whether the emitter starts playing automatically */
-  protected readonly playsByDefaultInternal: boolean;
 
   /** Current playback state */
   private isPlayingInternal = false;
@@ -82,18 +64,24 @@ export abstract class UIUniformInTimeEmitter extends UIEmitter {
   constructor(
     layer: UILayer,
     system: UIParticleSystem,
-    options: UIUniformInTimeEmitterOptions,
+    options: Partial<UIUniformInTimeEmitterOptions>,
   ) {
     super(layer, system);
 
-    this.infiniteInternal = options.infinite;
-    this.spawnAmountInternal = options.spawnAmount;
-    this.playbackDurationInternal = options.playbackDuration;
-    this.playsByDefaultInternal = options.playsByDefault;
+    this.infiniteInternal = options.infinite ?? false;
+    this.spawnAmountInternal = options.spawnAmount ?? 16;
+    this.playbackDurationInternal = options.playbackDuration ?? 1;
 
-    if (options.playsByDefault) {
+    if (options.playsByDefault === true) {
       this.play();
     }
+
+    this.layer.on(UILayerEvent.WILL_RENDER, this.onWillRender);
+  }
+
+  public override destroy(): void {
+    this.layer.off(UILayerEvent.WILL_RENDER, this.onWillRender);
+    super.destroy();
   }
 
   /**
@@ -126,10 +114,10 @@ export abstract class UIUniformInTimeEmitter extends UIEmitter {
    * @param deltaTime - Time elapsed since last frame in seconds
    * @protected
    */
-  protected override ["onBeforeRender"](
+  protected readonly onWillRender = (
     renderer: WebGLRenderer,
     deltaTime: number,
-  ): void {
+  ): void => {
     if (!this.isPlayingInternal) {
       return;
     }
@@ -167,7 +155,7 @@ export abstract class UIUniformInTimeEmitter extends UIEmitter {
     if (!this.infiniteInternal && this.currentTime >= duration) {
       this.stop();
     }
-  }
+  };
 
   /**
    * Resets the spawn cycle to its initial state.

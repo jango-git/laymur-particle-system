@@ -1,6 +1,6 @@
 {
   "name": "laymur-particle-system",
-  "version": "0.2.10",
+  "version": "0.3.0",
   "description": "Lightweight particle system for laymur library",
   "scripts": {
     "clean": "rm -rf dist",
@@ -28,6 +28,7 @@
   ],
   "sideEffects": false,
   "keywords": [
+    "particles",
     "laymur",
     "ui",
     "three.js",
@@ -40,9 +41,10 @@
     "type": "git",
     "url": "https://github.com/jango-git/laymur-particle-system.git"
   },
+  "type": "module",
   "peerDependencies": {
-    "three": ">=0.175.0 <1.0.0",
-    "laymur": ">=0.2.10 <0.3.0"
+    "three": ">=0.175.0 <0.180.0",
+    "laymur": "file:../laymur"
   },
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^16.0.1",

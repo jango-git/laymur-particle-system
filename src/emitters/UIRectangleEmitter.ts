@@ -3,9 +3,9 @@ import type { UIParticleSystem } from "../UIParticleSystem";
 import {
   isUIRangeColor,
   type UIRange,
+  type UIRange2D,
   type UIRangeColor,
   type UIRangeRadial,
-  type UIRangeVector,
 } from "../UIRange";
 import { UIUniformInTimeEmitter } from "./UIUniformInTimeEmitter";
 
@@ -23,7 +23,7 @@ export interface UIRectangleEmitterParticleOptions {
    * Initial spawn position range within the rectangle.
    * Particles will spawn randomly within this rectangular area.
    */
-  position: UIRangeVector;
+  position: UIRange2D;
 
   /**
    * Initial scale of particles.
@@ -136,7 +136,7 @@ export class UIRectangleEmitter extends UIUniformInTimeEmitter {
   /** Particle lifetime configuration */
   private readonly lifeTime: UIRange | number;
   /** Spawn position range */
-  private readonly position: UIRangeVector | number;
+  private readonly position: UIRange2D | number;
   /** Initial scale configuration */
   private readonly scale: UIRange | number;
   /** Initial rotation angle configuration */
@@ -169,12 +169,7 @@ export class UIRectangleEmitter extends UIUniformInTimeEmitter {
     emitterOptions: Partial<UIRectangleEmitterOptions> = {},
     particleOptions: Partial<UIRectangleEmitterParticleOptions> = {},
   ) {
-    super(system.layer, system, {
-      infinite: emitterOptions.infinite ?? false,
-      spawnAmount: emitterOptions.spawnAmount ?? 16,
-      playbackDuration: emitterOptions.playbackDuration ?? 1,
-      playsByDefault: emitterOptions.playsByDefault ?? false,
-    });
+    super(system.layer, system, emitterOptions);
 
     this.lifeTime = particleOptions.lifeTime ?? 20;
     this.position = particleOptions.position ?? {
@@ -184,10 +179,8 @@ export class UIRectangleEmitter extends UIUniformInTimeEmitter {
     this.scale = particleOptions.scale ?? 1;
     this.angle = particleOptions.angle ?? 0;
     this.velocity = particleOptions.velocity ?? {
-      powerMin: 0,
-      powerMax: 0,
-      angleMin: 0,
-      angleMax: 0,
+      power: { min: 0, max: 0 },
+      direction: { min: 0, max: 0 },
     };
     this.angularVelocity = particleOptions.angularVelocity ?? 0;
     this.scaleOverTime = particleOptions.scaleOverTime ?? [1];
@@ -251,11 +244,14 @@ export class UIRectangleEmitter extends UIUniformInTimeEmitter {
     );
 
     const velocityAngle = MathUtils.degToRad(
-      MathUtils.randFloat(this.velocity.angleMin, this.velocity.angleMax),
+      MathUtils.randFloat(
+        this.velocity.direction.min,
+        this.velocity.direction.max,
+      ),
     );
 
     const velocityPower =
-      MathUtils.randFloat(this.velocity.powerMin, this.velocity.powerMax) *
+      MathUtils.randFloat(this.velocity.power.min, this.velocity.power.max) *
       this.emitterScaleInternal;
 
     const velocity = new Vector2(
@@ -290,9 +286,9 @@ export class UIRectangleEmitter extends UIUniformInTimeEmitter {
           return new Color().setHex(value);
         } else if (isUIRangeColor(value)) {
           return new Color(
-            MathUtils.randFloat(value.rMin, value.rMax),
-            MathUtils.randFloat(value.gMin, value.gMax),
-            MathUtils.randFloat(value.bMin, value.bMax),
+            MathUtils.randFloat(value.r.min, value.r.max),
+            MathUtils.randFloat(value.g.min, value.g.max),
+            MathUtils.randFloat(value.b.min, value.b.max),
           );
         } else {
           const color = MathUtils.randFloat(value.min, value.max);

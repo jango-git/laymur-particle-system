@@ -117,7 +117,7 @@ export class UIParticleMaterial extends ShaderMaterial {
    * @param color - The color as a hex number (e.g., 0xff0000 for red)
    * @returns This material instance for method chaining
    */
-  public setColor(color: number): UIParticleMaterial {
+  public setColor(color: number): this {
     this.uniforms.color.value.setHex(color);
     this.uniformsNeedUpdate = true;
     return this;
@@ -131,7 +131,7 @@ export class UIParticleMaterial extends ShaderMaterial {
    * @param opacity - The opacity value (0 = transparent, 1 = opaque)
    * @returns This material instance for method chaining
    */
-  public setOpacity(opacity: number): UIParticleMaterial {
+  public setOpacity(opacity: number): this {
     this.uniforms.opacity.value = Math.max(0, Math.min(1, opacity));
     this.uniformsNeedUpdate = true;
     return this;
@@ -150,7 +150,7 @@ export class UIParticleMaterial extends ShaderMaterial {
    * material.setBlending(AdditiveBlending);
    * ```
    */
-  public setBlending(blending: Blending): UIParticleMaterial {
+  public setBlending(blending: Blending): this {
     this.blending = blending;
     return this;
   }
